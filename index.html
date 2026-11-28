@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guardian of the Grassland | Food Web (Class 12 Biology)</title>
+  <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>FOOD WEB <span>Guardian of the Grassland</span></h1>
+      <p>Ecosystem · NCERT Class 12 Biology · Energy flow, trophic levels, decomposition &amp; trophic cascades</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Level</small><b id="level">1/5</b></div>
+      <div class="stat"><small>Score</small><b id="score">0</b></div>
+      <div class="stat"><small>Links</small><b id="links">0/7</b></div>
+      <div class="stat"><small>Errors</small><b id="errors">0</b></div>
+      <div class="stat"><small>Time</small><b id="time">0:00</b></div>
+    </div>
+    <div class="tools">
+      <button id="howBtn" class="btn ghost">? How to Play</button>
+      <button id="hintBtn" class="btn ghost">Hint</button>
+      <button id="soundBtn" class="btn ghost">Sound: On</button>
+      <button id="resetBtn" class="btn ghost">Restart</button>
+    </div>
+  </header>
+
+  <!-- ============ OBJECTIVE + FEEDBACK ============ -->
+  <section class="mission">
+    <div id="objective" class="objective"></div>
+    <div class="progress" title="Level progress"><div id="progressFill" class="progress-fill"></div></div>
+    <div id="feedback" class="feedback info">Read <b>How to Play</b>, then enter the grassland.</div>
+  </section>
+
+  <main class="layout">
+    <!-- ============ THE FIELD (canvas game world) ============ -->
+    <section id="fieldWrap" class="field-wrap">
+      <canvas id="field"></canvas>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+      <div id="banner" class="banner" hidden></div>
+    </section>
+
+    <!-- ============ SIDE PANEL ============ -->
+    <aside class="side">
+      <!-- Food web map: SVG arrows behind clickable HTML organism cards -->
+      <div class="panel">
+        <h3>Food Web Map</h3>
+        <p class="muted">Each confirmed feeding link appears as an energy arrow, from food to consumer.</p>
+        <div id="map" class="map">
+          <svg id="mapLines" class="map-lines">
+            <defs>
+              <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill="#7bd389"/>
+              </marker>
+              <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill="#e0605a"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Stage 2: ecosystem monitor -->
+      <div id="monitor" class="panel" hidden>
+        <h3>Ecosystem Monitor</h3>
+        <div class="meter-head"><span>Ecosystem health</span><b id="healthText">100%</b></div>
+        <div class="meter"><div id="healthFill" class="meter-fill"></div></div>
+        <div class="meter-head"><span>Soil nutrients (recycled by decomposers)</span><b id="soilText">100%</b></div>
+        <div class="meter"><div id="soilFill" class="meter-fill soil"></div></div>
+        <div id="bars" class="bars"></div>
+        <button id="restoreBtn" class="btn wide-sm">Restore ecosystem</button>
+
+        <div id="question" class="question" hidden>
+          <h3>Prediction</h3>
+          <p>All the Snakes are gone from the grassland. Which chain of effects follows?</p>
+          <div id="options"></div>
+          <p id="answerText" class="answer"></p>
+          <button id="finishBtn" class="btn primary wide" hidden>View Guardian Report</button>
+        </div>
+      </div>
+
+      <!-- Live energy pyramid: lights up as links are mapped, pulses on every meal (10% law) -->
+      <div class="panel">
+        <h3>Energy Pyramid <span class="count">live</span></h3>
+        <div id="pyramid" class="epyramid">
+          <div class="tier t3" id="tier3"><span>Tertiary · Eagle</span><b>10 kJ</b></div>
+          <div class="loss" id="loss2">−90% lost as heat</div>
+          <div class="tier t2" id="tier2"><span>Secondary · Frog, Snake</span><b>100 kJ</b></div>
+          <div class="loss" id="loss1">−90% lost as heat</div>
+          <div class="tier t1" id="tier1"><span>Primary · Grasshopper, Rabbit</span><b>1,000 kJ</b></div>
+          <div class="loss" id="loss0">−90% lost as heat</div>
+          <div class="tier t0" id="tier0"><span>Producer · Grass</span><b>10,000 kJ</b></div>
+          <div class="tier tx" id="tierx"><span>Decomposers · recycle minerals from every level</span><b>↺</b></div>
+        </div>
+        <p class="formula small-formula">E<sub>n</sub> = E<sub>1</sub> × (0.1)<sup>n − 1</sup></p>
+        <p id="pyramidNote" class="muted">Map feeding links to light up each trophic level. Only about 10% of energy moves up each step.</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============ HOW TO PLAY (shown first) ============ -->
+  <div id="howScreen" class="overlay">
+    <div class="modal">
+      <p class="eyebrow">Ecosystem · Class 12 Biology</p>
+      <h2>Guardian of the Grassland</h2>
+      <p class="lead">You are the guardian spirit of a grassland. Its creatures have forgotten who feeds on whom. With your divine light, lift a creature and offer it to another; each creature tells you whether it eats what you offer. Rebuild the food web level by level, keep nutrients cycling, then test what happens when a species disappears.</p>
+
+      <h3>How to play</h3>
+      <ol class="steps">
+        <li><b>Lift a creature.</b> Press on it and <b>drag</b>, or <b>tap</b> it once and it follows your light.</li>
+        <li><b>Offer it to another creature.</b> Drop it on (or tap) the creature you think <b>eats it</b>. That creature answers <i>"Yes, I eat it"</i> or <i>"No, I don't eat that."</i></li>
+        <li><b>Levels 1–3:</b> map all 7 feeding links. Each one draws an energy arrow, <b>food → consumer</b>.</li>
+        <li><b>Level 4:</b> carry dead matter to the decomposers and watch nutrients return to the soil.</li>
+        <li><b>Level 5:</b> remove <b>a few</b>, <b>many</b> or <b>all</b> of any species, then remove all the Snakes and predict the cascade.</li>
+      </ol>
+
+      <h3>Scoring</h3>
+      <table class="score-table">
+        <tr><td>Correct feeding link (new)</td><td class="pos">+10</td></tr>
+        <tr><td>Reversed offering (e.g. Rabbit offered to Grass)</td><td class="neg">−3</td></tr>
+        <tr><td>No feeding relation (e.g. Grass offered to Eagle)</td><td>0, counted as an error</td></tr>
+        <tr><td>Correct cascade prediction</td><td class="pos">+30</td></tr>
+      </table>
+      <p class="muted">The science appears <b>while you play</b>: watch the energy pyramid, the heat lost at every meal and the pop-up notes. If you pause for a few seconds, a reminder tells you what to do next. Works with mouse or touch on phones, tablets and laptops.</p>
+      <button id="startBtn" class="btn primary wide">Enter the Grassland</button>
+    </div>
+  </div>
+
+  <!-- ============ LEVEL INTRO ============ -->
+  <div id="levelScreen" class="overlay" hidden>
+    <div class="modal small">
+      <p id="levelEyebrow" class="eyebrow">Level 1 of 5</p>
+      <h2 id="levelTitle">The Producers</h2>
+      <p id="levelIntro" class="lead"></p>
+      <div class="objective-box"><small>Objective</small><span id="levelObjective"></span></div>
+      <button id="levelBtn" class="btn primary wide">Start Level</button>
+    </div>
+  </div>
+
+  <!-- ============ REMOVE A SPECIES (Level 5) ============ -->
+  <div id="removeModal" class="overlay" hidden>
+    <div class="modal small">
+      <p class="eyebrow">Divine intervention</p>
+      <h2 id="removeTitle">Remove</h2>
+      <p id="removeInfo" class="lead"></p>
+      <div class="remove-grid">
+        <button class="btn remove" data-frac="0.25"><b>Remove a few</b><small>about 25%</small></button>
+        <button class="btn remove" data-frac="0.6"><b>Remove many</b><small>about 60%</small></button>
+        <button class="btn remove danger" data-frac="1"><b>Remove all</b><small>100%, local extinction</small></button>
+      </div>
+      <button id="cancelRemove" class="btn wide-sm">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ============ REPORT (win screen) ============ -->
+  <div id="winScreen" class="overlay" hidden>
+    <div class="modal">
+      <p class="eyebrow">Mission complete</p>
+      <h2>Guardian Report</h2>
+      <div id="report"></div>
+      <button id="againBtn" class="btn primary wide">Play Again</button>
+    </div>
+  </div>
+
+  <script src="art.js?v=9"></script>
+  <script src="data.js?v=9"></script>
+  <script src="game.js?v=9"></script>
+</body>
+</html>
